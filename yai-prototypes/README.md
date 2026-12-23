@@ -1,6 +1,6 @@
-# Two Y.AI prototypes
+# The two demos
 
-Working drafts of the quiet block agent and the event agent. Everything in them is fictional. Nothing is really sent, booked or registered.
+This folder has the quiet block agent, which is our main idea, and the event agent, which is our backup. Everything in them is made up. Nothing is really sent, booked or registered.
 
 ## Run
 
@@ -32,9 +32,9 @@ The second command runs 20 draft cases on whichever reader is active and saves t
 | Reading messages (live AI or practice) | `lib/brain.mjs` |
 | Local server | `server.mjs` |
 
-**Quiet block privacy in one line:** the part that reads cannot write, and the part that writes cannot read. The AI turns a message into fixed choices such as "quiet from 10pm". The plan is written by code from those choices alone.
+The part that reads your message cannot write the plan, and the part that writes the plan never sees your message. Your message becomes a fixed choice such as "quiet from 10pm", and normal code writes the plan from those choices.
 
-## Known limits
+## What does not work yet
 
 - Not tested yet: live AI, a real microphone, and real phones over Wi-Fi. Voice was tested with simulated speech.
 - Voice needs Chrome or Edge, internet and microphone permission. Phones joining over Wi-Fi will probably block the microphone, because browsers require a secure (https) address.
@@ -49,4 +49,4 @@ The second command runs 20 draft cases on whichever reader is active and saves t
 - Choices are kept in memory by code until the server stops or a new round starts.
 - With live AI on, an outside AI service reads each message. Voice may use the browser maker's speech service.
 - Event price estimates are guesses. Official rules were checked on 23 December 2026.
-- `LATEST`, `MIN_HOMES`, `MIN_SHOWN` and the two-thirds vote are starting numbers for the team to decide.
+- `LATEST`, `MIN_HOMES`, `MIN_SHOWN` and the two-thirds vote are starting numbers that we still have to decide on.

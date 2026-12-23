@@ -2,34 +2,33 @@
 
 YAI submission
 
-> **Ask for quiet without anyone knowing it was you.**
+Our project is an AI agent for HDB blocks. It lets you ask for quiet before a festive night without your neighbours finding out it was you.
 
-An AI agent for HDB blocks. Before a festive night, neighbours privately say what they need in one line. The agent keeps only the choice, such as "Quiet from 9pm", works out one fair plan for the block, and sends every home the same message.
+The idea came from my own block. During Chinese New Year one of my neighbours had a gathering that went on until around 2am, and I could still hear it while trying to sleep. I didn't say anything, because nobody in my block talks to each other. We don't even say hi in the lift. I think a lot of people in Singapore are in the same situation.
 
-**Status:** working demo. Live AI is not connected yet, so simple word rules read the messages for now. All homes and messages in the demo are fictional.
+With our agent, you scan a poster in the lift and say one line, for example "my baby can't sleep, please keep it down after nine". It keeps "Quiet from 9pm" and drops the rest of what you said. Once enough homes have replied, it works out a plan for the whole block, including the people who are hosting, and everyone gets the same message.
 
-## Run the demo
+This is still a demo. We have not connected the live AI yet, so for now simple word rules read the messages. All the homes in it are made up.
 
-You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
+## How to run it
+
+You need [Node.js](https://nodejs.org) version 20 or newer. Nothing else has to be installed.
 
 ```
 cd yai-prototypes
 node server.mjs
 ```
 
-Open http://localhost:8790 in Chrome or Edge.
+Then open http://localhost:8790 in Chrome or Edge.
 
-## What's here
+## What is in this repo
 
-| Path | What it is |
-|---|---|
-| [yai-prototypes](yai-prototypes/README.md) | Both demos, their tests and how they work |
-| [Quiet-Block-Concept.md](Quiet-Block-Concept.md) | Main idea: the quiet block agent |
-| [Event-Agent-Concept.md](Event-Agent-Concept.md) | Backup idea: one spoken line becomes a full event draft |
-| [Process-Log-Draft.md](Process-Log-Draft.md) | What we decided, what changed and what AI helped with |
-| [reports](reports) and [research_notes](research_notes) | Research behind the ideas |
-| `handoff.md` and `CheckIn-Brief-*` | Our first idea, now set aside |
+- [Quiet-Block-Concept.md](Quiet-Block-Concept.md) explains the main idea.
+- [Process-Log.md](Process-Log.md) shows how we got here, including what AI helped with.
+- [Video-Script.md](Video-Script.md) is the script for our demo video.
+- [yai-prototypes](yai-prototypes/README.md) has the code for both demos.
+- [Event-Agent-Concept.md](Event-Agent-Concept.md) is our backup idea.
+- [research_notes](research_notes/README.md) and [reports](reports) are research that Claude collected for us.
+- `handoff.md` and the `CheckIn-Brief` files are from my first idea, which we are no longer doing.
 
-## API key
-
-No key is included. Never commit one. The [demo guide](yai-prototypes/README.md) explains how to set it on your own computer later.
+There is no API key in this repo. When we connect the live AI, the key will stay on our own computer.
