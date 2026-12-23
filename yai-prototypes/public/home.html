@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your home's say</title>
+<style>
+:root{color-scheme:light;--ink:#0b2f2b;--green:#0e5a50;--pink:#ff9fba;--lit:#ffdd5c;--loud:"Cooper Black","Rockwell Extra Bold","Arial Black",serif;--text:"Franklin Gothic Book","Franklin Gothic Medium","Arial Nova",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:17px/1.4 var(--text);display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{padding:16px 18px 12px;background:var(--pink)}header b{display:block;font:400 21px/1.1 var(--loud)}header span{font-size:15.5px;display:block;margin-top:4px}
+#feed{flex:1 1 110px;min-height:84px;overflow:auto;padding:16px 18px 8px;scrollbar-width:thin;scrollbar-color:var(--ink) #fff}.m{overflow-wrap:anywhere;margin:0 0 11px}.me{margin-left:22px}.me span{background:var(--lit);padding:2px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.55}
+#act .row+p{margin-top:12px}#act{flex:0 1 auto;overflow:auto;padding:12px 18px 8px;border-top:3px solid var(--ink)}#act p{margin:0 0 8px;font:400 18px/1.2 var(--loud)}.row{display:flex;flex-wrap:wrap;gap:7px}
+button{font:17px/1.2 "Franklin Gothic Medium",var(--text);min-height:44px;padding:8px 13px;border:0;background:#dcebe7;color:var(--ink);cursor:pointer}button:hover{background:var(--lit)}button.main{background:var(--green);color:#fff}button.main:hover{background:var(--ink)}
+#f button,button.text{background:none;padding:4px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}#f button:hover,button.text:hover{background:none;color:#0f7567}button.text{font-size:15.5px;flex:none}:focus-visible{outline:3px solid #0b5a9c;outline-offset:2px}
+form{display:flex;flex-wrap:wrap;gap:0 20px;padding:0 18px}input{flex:1 1 100%;font:17px var(--text);color:inherit;padding:9px 0;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none}input::placeholder{color:#47635f}
+.plan{margin:0 0 10px}.plan b{font:400 18px var(--loud)}.plan ul{margin:4px 0 0;padding-left:19px}
+.card{font:400 20px/1.2 var(--loud);background:var(--lit);padding:12px 14px;margin:0 0 10px}#diary{border:0;padding:20px 18px;width:calc(100% - 20px);max-width:440px;max-height:calc(100% - 20px);background:#fff;color:var(--ink)}#diary::backdrop{background:#0b2f2bcc}#diary h2{font:400 24px/1.1 var(--loud);margin:0 0 6px}#diary p{margin:0 0 12px}#diary ol{list-style:none;margin:0 0 14px;padding:0}#diary li{border-top:2px solid var(--ink);padding:8px 0}.steps{margin:0 0 10px;padding-left:20px}.steps a{color:#0b5a9c}.bar{display:inline-block;height:1.05em;background:#000;margin:0 4px 3px 0;vertical-align:middle}#f #mic{background:var(--pink);text-decoration:none;font:400 19px/1 var(--loud);padding:12px 18px;margin:9px 0 5px}#f #mic:hover{background:var(--lit);color:var(--ink)}.saved{font-size:15.5px;padding:2px 18px 12px;display:flex;justify-content:space-between;gap:12px;align-items:center}#err{color:#b3261b;margin:0;padding:6px 18px 0}#err:empty,[hidden]{display:none!important}
+</style></head><body>
+<header><b id="label">Your home's say</b><span>AI agent. No name or unit number needed. Threats go to a person.</span></header>
+<main id="feed" aria-live="polite"></main>
+<div id="act"></div><p id="err" role="alert"></p>
+<form id="f"><input id="t" maxlength="500" autocomplete="off" aria-label="Message to the agent" placeholder="Or say it in your own words"><button type="button" id="mic">Speak</button><button>Send</button></form>
+<div class="saved"><span id="saved"></span><button class="text" id="forget" hidden>Delete</button><button class="text" id="openDiary" hidden></button></div>
+<dialog id="diary" aria-labelledby="dh"><h2 id="dh">Your noise diary</h2><p>Only on this phone. The agent, the organiser and your neighbours never get it.</p><ol id="entries"></ol><div class="row"><button class="main" id="saveDiary">Save as a file</button><button id="wipe">Delete diary</button><button id="shut">Close</button></div></dialog>
+<script type="module">
+import {listen,canListen} from "/voice.mjs";import {openEar} from "/ear.mjs";
+const $=id=>document.getElementById(id),code=new URLSearchParams(location.search).get("c")||"";
+const mine=[];let last="",busy=false;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const btn=(text,fn,cls)=>{const b=el("button",cls,text);b.type="button";b.onclick=fn;return b};
+const clock=t=>{if(t==="00:00")return"midnight";const[h,m]=t.split(":").map(Number);return(h%12||12)+(m?"."+String(m).padStart(2,"0"):"")+(h<12?"am":"pm")};
+async function call(data){
+  const r=await fetch("/api/home/"+code,data?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{});
+  const v=await r.json();if(!r.ok)throw Error(v.error);return v}
+// Your own words leave this page too: only the black bars stay.
+const blackOut=m=>{m.bars=m.text.split(/\s+/).map(w=>w.length);delete m.text};
+async function act(data,words,gone){if(busy)return null;busy=true;$("err").textContent="";let v=null;const m=words?{after:count,text:words}:null;if(m){if(gone)blackOut(m);mine.push(m)}
+  try{v=await call(data);draw(v,true);if(m&&data.text&&!gone)setTimeout(()=>{blackOut(m);if(view)draw(view,true)},1300)}catch(e){$("err").textContent=e.message;if(m)mine.splice(mine.indexOf(m),1)}busy=false;return v}
+let view=null;
+// The diary never leaves this browser. It is kept per phone, not per round, so it can show a pattern over time.
+const DIARY="noiseDiary"+(new URLSearchParams(location.search).get("p")||"");
+const diary=()=>{try{const d=JSON.parse(localStorage.getItem(DIARY));return Array.isArray(d)?d:[]}catch{return[]}};
+const keep=d=>{try{localStorage.setItem(DIARY,JSON.stringify(d.slice(-200)))}catch{$("err").textContent="This phone couldn't save your diary."}showDiary()};
+const lineOf=e=>`${e.day}, ${e.time}${e.kind?": "+e.kind.toLowerCase():""}`;
+function showDiary(){const d=diary();$("openDiary").hidden=!d.length;$("openDiary").textContent=`Diary (${d.length})`;$("entries").replaceChildren(...d.map(e=>el("li","",lineOf(e))))}
+const noteDown=()=>{const d=diary(),day=new Date().toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short",year:"numeric"}),time=view.clock;if(!d.some(e=>e.day===day&&e.time===time))d.push({day,time});keep(d)};
+$("openDiary").onclick=()=>$("diary").showModal();$("shut").onclick=()=>$("diary").close();
+$("wipe").onclick=()=>{localStorage.removeItem(DIARY);showDiary();$("diary").close();if(view)draw(view,true)};
+$("saveDiary").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["Noise diary\nKept by me on my own phone. Times are when I tapped \"too loud\".\n\n"+diary().map(lineOf).join("\n")+"\n"],{type:"text/plain"}));a.download="noise-diary.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+
+let count=0;const said=m=>{const d=el("div","m me");if(m.bars)m.bars.forEach(n=>{const b=el("i","bar");b.style.width=n*.5+"em";d.append(b)});else d.append(el("span","",m.text));return d};
+function draw(v,force){const now=JSON.stringify(v);if(now===last&&!force)return;last=now;view=v;count=v.inbox.length;
+  $("label").textContent=v.label;const feed=$("feed");feed.replaceChildren(el("div","m agent","Hi! What does your home need this weekend? "+(v.reader.live?"An outside AI service reads your words, then we drop them.":"Your words are read once, then dropped.")+" Only choices like a time are kept."));
+  v.inbox.forEach((t,i)=>{mine.filter(m=>m.after===i).forEach(m=>feed.append(said(m)));feed.append(el("div","m agent",t))});
+  mine.filter(m=>m.after>=v.inbox.length).forEach(m=>feed.append(said(m)));feed.scrollTop=feed.scrollHeight;
+  const a=$("act");a.replaceChildren();const row=el("div","row");
+  if(v.plan){const p=el("div","plan");p.append(el("b","",["published","morning"].includes(v.phase)?"The agreed plan":v.phase==="person"?"Last suggestion, not agreed":v.phase==="talks"?"Not agreed yet":"Suggested plan"));const ul=el("ul");
+    v.plan.rules.forEach(r=>ul.append(el("li","",r.text)));v.plan.requests.forEach(r=>ul.append(el("li","","Please: "+r.text)));(v.plan.deals||[]).forEach(r=>ul.append(el("li","",r.text)));p.append(ul);a.append(p)}
+  if(v.held){a.replaceChildren(el("p","","A person needs to look at this before you can carry on."));row.append(btn("I didn't mean it",()=>act({type:"sorry"})))}
+  else if(v.paused)a.replaceChildren(el("p","","A person has paused the plan for now."));
+  else if(v.talks){const c=v.talks.card;
+    if(c&&!c.shared){a.append(el("p","","Every home would see these exact words. Share them?"),el("div","card",c.text));row.append(btn("Share it",()=>act({type:"card",value:"share"}),"main"),btn("Don't share",()=>act({type:"card",value:"drop"})))}
+    else if(c)a.append(el("p","","Your idea is shared. Waiting for the block."));
+    else{a.append(el("p","","What would make it work for you?"));v.talks.ideas.forEach((t,i)=>row.append(btn(t,()=>act({type:"idea",value:i}))))}}
+  else if(v.phase==="collecting"){
+    if(v.ask){a.append(el("p","",v.ask.text));v.ask.options.forEach(o=>row.append(btn(o.text,()=>act({type:"answer",value:o.value},o.text))))}
+    else if(!v.choices.length){[["I need quiet at night","quiet"],["I'm hosting","host"],["I need a quiet morning","morning"],["Noise is fine","fine"]].forEach(([t,k])=>row.append(btn(t,()=>act({type:"need",kind:k},t))))}
+  }else if(v.phase==="checking"){
+    if(v.consent){a.append(el("p","",v.consent.text));row.append(btn("Include it",()=>act({type:"consent",kind:v.consent.kind,value:"yes"}),"main"),btn("Leave it out",()=>act({type:"consent",kind:v.consent.kind,value:"no"})))}
+    else if(!v.vote){a.append(el("p","","Can you live with this?"));row.append(btn("Yes, I can",()=>act({type:"vote",value:"yes"}),"main"));const no=el("p","",v.choices.some(c=>c.kind==="host")?"No, I need until":"No, I need quiet by"),r=el("div","row");v.voteTimes.forEach(t=>r.append(btn(clock(t),()=>act({type:"vote",value:t}))));a.append(row,no,r)}
+  }else if(v.phase==="published"){if(v.wind){a.append(el("p","","What will help you wind down in time?"));v.wind.forEach(o=>row.append(btn(o.text,()=>act({type:"wind",value:o.value},o.text))))}
+    else if(v.canTap&&!v.tapped)row.append(btn("It's too loud now",async()=>{noteDown();await act({type:"loud"})},"main"));
+    else if(v.canTap){const last=diary().at(-1);if(last&&last.time===v.clock&&!last.kind){a.append(el("p","","Saved in your diary. What was it?"));["Music","Karaoke","Shouting","Running"].forEach(k=>row.append(btn(k,()=>{const d=diary();d.at(-1).kind=k;keep(d);draw(view,true)})))}}}
+  else if(v.phase==="morning"&&!v.kept){a.append(el("p","","Did the plan work last night?"));row.append(btn("Yes, it did",()=>act({type:"kept",value:"yes"}),"main"),btn("Not really",()=>act({type:"kept",value:"no"})))}
+  if(!row.isConnected)a.append(row);a.hidden=!a.textContent;
+  if(v.phase==="morning"&&v.kept==="no"){a.append(el("p","","Sorry it didn't work. If it keeps happening:"));const o=el("ol","steps");
+    [["Keep your diary. It shows a pattern."],["Report it on ","OneService","https://www.oneservice.gov.sg/"],["Ask about ","neighbour mediation","https://www.mccy.gov.sg/about-us/news-and-resources/nationwide-enhancements-to-facilitate-resolution-of-neighbour-disputes/"]].forEach(([t,x,u])=>{const l=el("li","",t);if(u){const k=el("a","",x);k.href=u;k.target="_blank";k.rel="noopener";l.append(k)}o.append(l)});a.append(o,el("div","","These steps usually aren't anonymous, so your neighbour may learn it was you."))}
+  $("saved").textContent=v.choices.length?"Saved: "+v.choices.map(c=>c.text).join(", "):"Nothing saved yet";$("forget").hidden=!v.choices.length||!["collecting","checking"].includes(v.phase)}
+$("f").onsubmit=e=>{e.preventDefault();const t=$("t").value.trim();if(!t)return;$("t").value="";act({text:t},t)};
+$("forget").onclick=()=>act({type:"forget"});
+// On the stage screen the moment fills the whole wall; on a phone it fills the phone.
+const wall=()=>{try{return parent!==window&&parent.document.body?parent.document:document}catch{return document}};
+$("mic").onclick=()=>{$("err").textContent="";const ear=openEar(wall()),stop=()=>{ears.cancel();ear.close()};let ears;
+  const show=(v,before)=>{const fresh=v.choices.map(c=>c.text).filter(t=>!before.includes(t));
+    if(v.held){ear.left("I've stopped, and told a person.","Threats never change the plan. If anyone is in danger, call 999.");ear.buttons([["Done",ear.close]])}
+    else if(v.talks?.card&&!v.talks.card.shared){ear.left(v.talks.card.text,"Every home would see these exact words. Share them?");ear.buttons([["Share it",async()=>{await act({type:"card",value:"share"});ear.close()}],["Don't share",async()=>{await act({type:"card",value:"drop"});ear.close()},true]])}
+    else if(v.ask){ear.left(v.ask.text,"One quick question, so I don't have to guess.");ear.buttons([...v.ask.options.map(o=>[o.text,async()=>{const n=await act({type:"answer",value:o.value},o.text);n?show(n,before):ear.close()}]),["Later",ear.close,true]])}
+    else{fresh.length?ear.left(fresh.join(". "),"This is all we kept."):ear.left(v.inbox.at(-1),"Nothing was kept.");ear.buttons([["Done",ear.close]])}};
+  ear.listening("My baby can't sleep...");ear.onCancel(()=>stop());ear.buttons([["Done",()=>ears.finish()],["Cancel",stop,true]]);
+  ears=listen({onWords:ear.words,onProblem:m=>{ear.close();$("err").textContent=m},onDone:async text=>{ear.buttons([]);ear.words(text);const before=(view?.choices||[]).map(c=>c.text),[v]=await Promise.all([act({text},text,true),ear.black()]);v?show(v,before):ear.close()}})};
+if(!canListen()){$("mic").disabled=true;$("mic").title="Voice needs Chrome or Edge"}
+showDiary();
+const poll=async()=>{if(!busy)try{draw(await call())}catch(e){$("err").textContent=e.message}};poll();setInterval(poll,1500);
+</script></body></html>

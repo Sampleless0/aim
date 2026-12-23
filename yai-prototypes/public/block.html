@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiet block agent</title>
+<style>
+:root{color-scheme:light;--sun:#ffc928;--ground:var(--sun);--on:#0b2f2b;--hover:#0e5a50;--ink:#0b2f2b;--green:#0e5a50;--pink:#ff9fba;--lit:#ffdd5c;--loud:"Cooper Black","Rockwell Extra Bold","Arial Black",serif;--text:"Franklin Gothic Book","Franklin Gothic Medium","Arial Nova",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--ground);color:var(--on);transition:background .8s,color .8s;font:18px/1.4 var(--text)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 24px;padding:18px 28px 16px;flex-wrap:wrap}header a{color:inherit;text-decoration:none}header a:hover{text-decoration:underline}h1{font:400 27px/1 var(--loud);margin:0}.mode{font-size:16px}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.55fr);gap:30px;padding:0 28px 40px;align-items:start}
+body.night{--ground:#0b2f2b;--on:#fff;--hover:var(--lit);--go:var(--lit);--goText:#0b2f2b}body.night .ground{background:#000}.facade{background:var(--pink);padding:20px 18px 14px;display:grid;gap:10px 13px}.w svg{display:block;width:100%}.w:nth-child(3n+1){transform:translateY(-2px)}.w:nth-child(4n+2){transform:translateY(3px)}
+.ground{height:10px;background:var(--ink);margin:0 -9px 12px}.hint{font-size:16px;margin:0 0 20px;max-width:32em}
+.big{font:400 32px/1.1 var(--loud);margin:0 0 18px;text-wrap:balance}
+button{font:600 18px/1.2 "Franklin Gothic Medium",var(--text);min-height:46px;border:0;background:none;color:inherit;cursor:pointer;padding:8px 2px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}button:hover:not(:disabled){color:var(--hover)}button.main{background:var(--go,var(--ink));color:var(--goText,#fff);padding:12px 22px;text-decoration:none}button.main:hover:not(:disabled){background:var(--green);color:#fff}button.main:disabled{background:#e0b32a;color:#4e3f0b;cursor:not-allowed}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}.row{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:16px}
+.plan{background:#fff;color:var(--ink);padding:22px 24px 14px;margin-bottom:16px}.plan h2{font:400 17px var(--text);margin:0 0 6px}.rule{padding:12px 0;border-top:3px solid var(--ink)}.rule b{display:block;font:400 23px/1.12 var(--loud);margin-bottom:4px}.rule small{font-size:16px;color:#3d5b57}.rule a{color:#0b5a9c}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.phones p{margin:0 0 8px;font:400 19px var(--loud)}.phone iframe{width:100%;height:max(680px,calc(100vh - 130px));border:0;display:block;background:#fff}
+details{margin-top:10px}summary{cursor:pointer;min-height:34px}ol{padding-left:24px;margin:6px 0;font-size:16px;max-height:220px;overflow:auto}
+.alarm{background:#c92a1c;color:#fff;padding:20px 24px;margin-bottom:16px}.alarm h2{font:400 17px var(--text);margin:0 0 4px}.alarm b{display:block;font:400 27px/1.1 var(--loud);margin-bottom:8px}.alarm .row{margin:10px 0 0}.alarm button:hover:not(:disabled){color:var(--lit)}.alarm button.main{background:#fff;color:#8f1a10}.idea{background:var(--pink);color:var(--ink);padding:14px 18px;font:400 21px/1.15 var(--loud);margin-bottom:8px}#clock{font:400 clamp(70px,8vw,116px)/.86 var(--loud);margin:0 0 12px;letter-spacing:-.02em}#clock:empty{display:none}#kept{background:#fff;color:var(--ink);padding:20px 24px;margin-bottom:16px}#kept h2{font:400 24px/1.1 var(--loud);margin:0 0 6px}#kept ul{columns:2;padding-left:20px;margin:10px 0 0}#kept li{break-inside:avoid;margin-bottom:4px}[hidden]{display:none!important}a.go{color:inherit;font:600 18px "Franklin Gothic Medium",var(--text);text-underline-offset:5px;text-decoration-thickness:2px;padding:12px 2px}#err{font-weight:700;margin:0 0 12px}#err:empty{display:none}.links a{color:inherit;overflow-wrap:anywhere}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.phones{grid-template-columns:minmax(0,1fr)}main,header{padding-left:18px;padding-right:18px}}
+</style></head><body>
+<header><h1><a href="/">Quiet block agent</a></h1><span class="mode" id="mode"></span></header>
+<main><section>
+<div class="facade" id="facade" aria-hidden="true"></div><div class="ground"></div>
+<p class="hint">Each light is one home that answered. The windows are shuffled, so a light never shows which home.</p>
+<div id="alarms" role="alert"></div><p id="clock"></p><p class="big" id="head">Start a round for the block</p><div class="row" id="buttons"></div><p id="err" role="alert"></p>
+<div id="ideas"></div><div id="kept" hidden></div><div id="plan"></div>
+<details><summary>What the agent did</summary><ol id="log"></ol></details>
+<details id="linkbox" hidden><summary>Links for real phones</summary><div class="links" id="links"></div></details>
+</section>
+<section><div class="phones" id="phones"></div></section></main>
+<script type="module">
+import {windowSvg} from "/windows.mjs";
+const $=id=>document.getElementById(id);let key=localStorage.getItem("roundKey"),state=null,lit=[],shown="",open=false;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+async function post(url,data){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const v=await r.json();if(!r.ok)throw Error(v.error);return v}
+async function start(){$("err").textContent="";try{const v=await post("/api/block/new",{label:"Chinese New Year weekend",homes:12});key=v.key;localStorage.setItem("roundKey",key);lit=[];phones(v.codes);draw(v)}catch(e){$("err").textContent=e.message}}
+async function operate(id,act){$("err").textContent="";try{draw(await post("/api/block/admin",{key,action:"operate",id,act}))}catch(e){$("err").textContent=e.message}}
+async function go(action){$("err").textContent="";try{draw(await post("/api/block/admin",{key,action}))}catch(e){$("err").textContent=e.message}}
+function phones(codes){const box=$("phones");box.replaceChildren();codes.slice(0,3).forEach((c,i)=>{const d=el("div");d.append(el("p","",["Neighbour one","Neighbour two","Neighbour three"][i]));const p=el("div","phone"),f=el("iframe");f.title="Phone of neighbour "+(i+1);f.src="/home?c="+c+"&p="+i;p.append(f);d.append(p);box.append(d)})}
+function windows(v){const box=$("facade"),cols=[4,6,5,7,8].find(n=>v.homes%n===0)||6;box.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  if(lit.length!==v.homes)lit=Array(v.homes).fill(false);
+  while(lit.filter(Boolean).length!==v.answered){const more=lit.filter(Boolean).length<v.answered,pick=lit.map((x,i)=>x===more?-1:i).filter(i=>i>=0);lit[pick[Math.floor(Math.random()*pick.length)]]=more}
+  box.innerHTML=lit.map((x,i)=>`<div class="w">${windowSvg(x,i)}</div>`).join("")}
+const basis=(b,o)=>{const s=el("small");if(b.type==="official"){s.append("Source: ");const a=el("a","","official quiet hours");a.href=o.url;a.target="_blank";a.rel="noopener";s.append(a)}
+  else s.textContent=b.type==="offer"?"From ideas neighbours agreed to share":b.type==="cap"?"Fairness limit: a majority can't vote away sleep":b.homes?`From ${b.homes} homes' answers`:"From a few homes, shared with permission";return s};
+function draw(v){const now=JSON.stringify(v);if(now===shown)return;shown=now;state=v;windows(v);const t=v.tally;
+  const heads={collecting:v.answered<v.needed?`${v.answered} of ${v.homes} homes answered. ${v.needed-v.answered} more needed before anything is shown.`:`${v.answered} of ${v.homes} homes answered. Ready to draft a plan.`,
+    checking:t.agreed?`${t.yes} of ${t.votes} homes can live with this plan. A person decides whether to publish.`:t.enough?`${t.yes} of ${t.votes} homes agree. That isn't enough, so try another plan.`:`Plan ${v.attempt} of ${v.maxRounds} is with every home. ${t.votes} have replied.`,
+    published:v.late?"The loud part should be over.":v.plan&&v.clock===v.plan.rules[0].text.split(" by ")[1]?"The loud part ends now.":"The plan is agreed. Let the night begin.",morning:v.morning?`${v.morning.yes} of ${v.morning.homes} homes say the plan worked.`:"Good morning. Waiting for five homes to say how it went.",talks:v.offers.length?`${v.offers.length} idea${v.offers.length===1?" is":"s are"} ready to share.`:"The agent is talking to each home privately.",person:"No agreement after three plans. A human mediator takes over."};
+  $("head").textContent=heads[v.phase];const b=$("buttons");b.replaceChildren();
+  const add=(text,action,main,off)=>{const x=el("button",main?"main":"",text);x.disabled=!!off;x.onclick=action==="new"?start:()=>go(action);b.append(x)};
+  if(v.phase==="collecting"){add("Draft a plan","draft",true,v.answered<v.needed);add("Add 6 fictional homes","samples")}
+  if(v.phase==="checking"){add("Approve and send","publish",true,!t.agreed);if(t.enough&&t.yes<t.votes)add("Open private talks","talks",!t.agreed);if(t.enough&&!t.agreed)add("Just try another time","revise");add("Let fictional homes reply","votes")}
+  if(v.phase==="talks"){add("Put a deal to the block","deal",true,!v.offers.length);add("Let fictional homes share ideas","votes")}
+  if(v.phase==="published"){add("Move on 30 minutes","slot",true);if(v.tapping)add("Two fictional homes say it's too loud","votes")}
+  if(v.phase==="morning"&&!v.morning)add("Let fictional homes answer","votes",true);
+  if(["published","morning"].includes(v.phase)){const a=el("a","go","Lift poster");a.href="/poster";b.append(a)}
+  {const x=el("button","",open?"Hide what we kept":"Show everything we kept");x.onclick=()=>{open=!open;shown="";draw(v)};b.append(x)}
+  add("Start over","new");
+  document.body.classList.toggle("night",v.phase==="published");$("clock").textContent=v.phase==="published"?v.clock:"";
+  const al=$("alarms");al.replaceChildren(...v.alerts.map(a=>{const d=el("div","alarm"),r=el("div","row"),put=(t,x,m)=>{const q=el("button",m?"main":"",t);q.onclick=()=>operate(a.id,x);r.append(q)};d.append(el("h2","","For the human operator"),el("b","",a.text),el("div","",(a.note?a.note+" ":"")+(a.going?"Someone is on the way. ":"")+(a.holds?"That home can't vote or bargain until you decide. You can't see which home it is.":"You can't see which home this came from.")));
+    if(a.holds)put("Let them carry on","release",true);if(a.kind==="ignored"&&!a.going)put("Someone is going down","going",true);put(a.holds?"Keep them out":"I've dealt with it","done",!a.holds&&(a.kind!=="ignored"||a.going));r.append((()=>{const q=el("button","",v.paused?"Restart the plan":"Pause the whole plan");q.onclick=()=>operate(null,v.paused?"resume":"pause");return q})());d.append(r);return d}));
+  if(v.paused&&!v.alerts.length){const d=el("div","alarm"),q=el("button","main","Restart the plan");q.onclick=()=>operate(null,"resume");d.append(el("b","","The plan is paused."),q);al.append(d)}
+  $("ideas").replaceChildren(...(v.phase==="talks"?v.offers.map(o=>el("div","idea",o.text)):[]));
+  const k=$("kept");k.hidden=!open;k.replaceChildren(el("h2","","This is everything we kept"),el("div","","No names, units or messages. Shown only because these homes are fictional. A real organiser wouldn't get this list."));const ul=el("ul");v.kept.forEach(t=>ul.append(el("li","",t)));k.append(ul);
+  const p=$("plan");p.replaceChildren();if(v.plan&&v.phase!=="collecting"){const c=el("div","plan");c.append(el("h2","",v.label));
+    v.plan.rules.forEach(r=>{const d=el("div","rule");d.append(el("b","",r.text));if(r.detail)d.append(el("div","",r.detail));d.append(basis(r.basis,v.official));c.append(d)});
+    v.plan.requests.forEach(r=>{const d=el("div","rule");d.append(el("b","","Please: "+r.text),basis(r.basis,v.official));c.append(d)});
+    (v.plan.deals||[]).forEach(r=>{const d=el("div","rule");d.append(el("b","",r.text),basis(r.basis,v.official));c.append(d)});p.append(c)}
+  $("log").replaceChildren(...v.log.map(l=>el("li","",l.text)));
+  $("linkbox").hidden=!v.lan;if(v.lan)$("links").replaceChildren(...v.codes.slice(3).map((c,i)=>{const d=el("p"),a=el("a","",`http://${v.lan}:${v.port}/home?c=${c}`);a.href=a.textContent;d.append(`Phone ${i+1}: `,a);return d}))}
+fetch("/api/mode").then(r=>r.json()).then(m=>$("mode").textContent=m.live?"Live AI reading messages: "+m.name:"Practice mode: simple word rules, no AI connected");
+if(key)post("/api/block/admin",{key}).then(v=>{phones(v.codes);draw(v)}).catch(start);else start();
+setInterval(()=>{if(key)post("/api/block/admin",{key}).then(draw).catch(()=>{})},1200);
+</script></body></html>

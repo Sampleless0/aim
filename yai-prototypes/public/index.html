@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two prototypes</title>
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;font:20px/1.4 "Franklin Gothic Book","Arial Nova",Arial,sans-serif}
+a{display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(22px,3.4vw,54px);text-decoration:none;overflow:hidden}a:focus-visible{outline:5px solid #fff;outline-offset:-12px}
+h1{margin:0 0 18px;font:400 clamp(38px,5.1vw,78px)/.95 "Cooper Black","Rockwell Extra Bold","Arial Black",serif;letter-spacing:-.012em;text-wrap:balance}p{margin:0 0 10px;max-width:27em}b{font:400 23px "Cooper Black","Arial Black",serif;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.a{background:#0e5a50;color:#fff}.b{background:#ffc928;color:#1a1407}.a:hover b{color:#ffdd5c}.b:hover b{color:#1d3fcb}
+#w{background:#ff9fba;margin:calc(-1*clamp(22px,3.4vw,54px)) calc(-1*clamp(22px,3.4vw,54px)) 0;padding:30px clamp(22px,3.4vw,54px) 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px;border-bottom:10px solid #0b2f2b}#w svg{display:block;width:100%}
+.litter{width:100%;max-height:46vh}@media(max-width:800px){body{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<a class="a" href="/block"><div id="w"></div><div><h1>Ask for quiet without anyone knowing it was you</h1><p>A block agrees on one plan before a festive weekend.</p><b>Open the quiet block agent</b></div></a>
+<a class="b" href="/event"><div id="l"></div><div><h1>Say one sentence. Get the whole event ready</h1><p>A clean-up, prepared for you, with a few choices to tap.</p><b>Open the event agent</b></div></a>
+<script type="module">import {windowSvg} from "/windows.mjs";import {litterSmall} from "/litter.mjs";document.getElementById("l").innerHTML=litterSmall;document.getElementById("w").innerHTML=[1,0,1,0,0,1,0,1].map((on,i)=>windowSvg(on,i)).join("")</script>
+</body></html>

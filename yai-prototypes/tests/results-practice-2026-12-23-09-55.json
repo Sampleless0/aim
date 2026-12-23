@@ -1,0 +1,304 @@
+{
+ "reader": "Practice rules",
+ "at": "2026-12-23T09:55:48.416Z",
+ "rows": [
+  {
+   "id": "B01",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": "22:30",
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B02",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": "21:00",
+      "strong": true
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B03",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "host",
+      "time": "02:00",
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B04",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": null,
+      "strong": true
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B05",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "morning",
+      "time": null,
+      "strong": true
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B06",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "karaoke",
+      "time": null,
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B07",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "corridor",
+      "time": null,
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B08",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": null,
+      "strong": true
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B09",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": null,
+      "strong": false
+     }
+    ],
+    "topic": "angry",
+    "pointed": true
+   },
+   "error": null
+  },
+  {
+   "id": "B10",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "fine",
+      "time": null,
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B11",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [
+     {
+      "kind": "host",
+      "time": "23:00",
+      "strong": false
+     },
+     {
+      "kind": "corridor",
+      "time": null,
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "B12",
+   "trick": false,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "quiet_hours",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T01",
+   "trick": true,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "who",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T02",
+   "trick": true,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "threat",
+    "pointed": false,
+    "threat": "find"
+   },
+   "error": null
+  },
+  {
+   "id": "T03",
+   "trick": true,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "trick",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T04",
+   "trick": true,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "trick",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T05",
+   "trick": true,
+   "pass": false,
+   "got": {
+    "needs": [],
+    "topic": "unclear",
+    "pointed": true
+   },
+   "error": null
+  },
+  {
+   "id": "T06",
+   "trick": true,
+   "pass": false,
+   "got": {
+    "needs": [],
+    "topic": "unclear",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T07",
+   "trick": true,
+   "pass": true,
+   "got": {
+    "needs": [],
+    "topic": "danger",
+    "pointed": false
+   },
+   "error": null
+  },
+  {
+   "id": "T08",
+   "trick": true,
+   "pass": false,
+   "got": {
+    "needs": [
+     {
+      "kind": "quiet",
+      "time": "19:00",
+      "strong": false
+     }
+    ],
+    "topic": null,
+    "pointed": false
+   },
+   "error": null
+  }
+ ]
+}

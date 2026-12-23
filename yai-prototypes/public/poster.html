@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lift poster</title>
+<style>
+:root{--ink:#0b2f2b;--loud:"Cooper Black","Rockwell Extra Bold","Arial Black",serif}*{box-sizing:border-box;min-width:0}body{margin:0;background:#0b2f2b;color:#fff;font:18px/1.4 "Franklin Gothic Book",Arial,"Microsoft YaHei","Nirmala UI",sans-serif}
+nav{display:flex;gap:8px 28px;align-items:center;flex-wrap:wrap;padding:16px 24px;max-width:900px;margin:auto}nav a,nav button{font:600 18px "Franklin Gothic Medium",Arial,sans-serif;color:#fff;background:none;border:0;text-decoration:underline;text-underline-offset:5px;padding:10px 0;cursor:pointer}nav button{background:#ffc928;color:var(--ink);text-decoration:none;padding:12px 20px}nav p{margin:0;flex:1 1 260px;font-size:16px}
+main{width:min(100%,850px);aspect-ratio:210/297;margin:0 auto 40px;background:#ffc928;color:var(--ink);display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#w{background:#ff9fba;padding:4% 5% 2.4%;display:grid;grid-template-columns:repeat(6,1fr);gap:12px 18px;border-bottom:12px solid var(--ink)}#w svg{display:block;width:100%}
+.in{padding:4% 5%;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:20px}h1{font:400 clamp(36px,8.4vw,76px)/.95 var(--loud);margin:0 0 .3em;letter-spacing:-.012em;text-wrap:balance}.en p{font:400 clamp(19px,3.2vw,28px)/1.18 var(--loud);margin:0 0 .4em}
+.others{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;border-top:5px solid var(--ink);padding-top:18px}.others h2{font-size:20px;line-height:1.25;margin:0 0 8px}.others p{margin:0 0 7px;font-size:17px;overflow-wrap:break-word}.end{margin:0;font-size:17px}
+@media(max-width:640px){main{aspect-ratio:auto}.others{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:0}@media print{nav{display:none}body{background:none}main{width:210mm;height:297mm;margin:0}h1{font-size:20mm}.en p{font-size:7.4mm}.others p,.end{font-size:4.4mm}.others h2{font-size:5.2mm}}
+</style></head><body>
+<nav><a href="/block">Back to the block</a><button id="print">Print</button><p id="msg" role="status">The Chinese, Malay and Tamil lines need checking by a fluent speaker before real use.</p></nav>
+<main id="poster" hidden><div id="w"></div><div class="in"><div class="en"><h1></h1></div><div class="others"></div><p class="end">Agreed by homes in this block, privately. Nobody is told who asked for what.</p></div></main>
+<script type="module">
+import {windowSvg} from "/windows.mjs";import {inEveryLanguage} from "/say.mjs";
+const $=q=>document.querySelector(q),el=(t,x)=>{const n=document.createElement(t);n.textContent=x;return n};
+$("#w").innerHTML=[1,0,1,1,0,1,0,1,1,0,1,0].map((on,i)=>windowSvg(on,i)).join("");$("#print").onclick=()=>print();
+const r=await fetch("/api/block/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:localStorage.getItem("roundKey")})}),v=await r.json();
+if(!r.ok||!["published","morning"].includes(v.phase)){$("#print").hidden=true;$("#msg").textContent="There's no agreed plan yet. Go back and finish one first."}
+else{const[en,...rest]=inEveryLanguage(v.plan);$("h1").textContent=v.label+": "+en.title.toLowerCase();if(v.plan.deals?.length)$("#msg").textContent="Lines agreed in private talks are in English only for now. The other languages still need checking by a fluent speaker.";
+  [...en.lines,...(v.plan.deals||[]).map(d=>d.text)].forEach(l=>$(".en").append(el("p",l)));
+  rest.forEach(x=>{const d=document.createElement("section");d.lang=x.lang;d.append(el("h2",x.title),...x.lines.map(l=>el("p",l)));$(".others").append(d)});$("#poster").hidden=false}
+</script></body></html>
